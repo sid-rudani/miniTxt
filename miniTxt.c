@@ -6,30 +6,48 @@
 
 struct termios def_termios;
 
-void disableRAW() { tcsetattr(STDERR_FILENO, TCSAFLUSH, &def_termios); }
+void raiseError(const char *s) {
+  perror(s);
+  exit(1);
+}
+
+void disableRAW() {
+  if (tcsetattr(STDERR_FILENO, TCSAFLUSH, &def_termios) == -1)
+    raiseError("TCSETATTR");
+}
 
 void enableRAW() {
 
   atexit(disableRAW);
 
   struct termios raw;
-  tcgetattr(STDERR_FILENO, &def_termios);
+  if (tcgetattr(STDERR_FILENO, &def_termios) == -1)
+    raiseError("TCGETATTR");
 
   raw = def_termios;
-  raw.c_lflag &= ~(ECHO | ICANON);
 
-  tcsetattr(STDERR_FILENO, TCSAFLUSH, &raw);
+  raw.c_iflag &= ~(BRKINT | ICRNL | INPCK | ISTRIP | IXON);
+  raw.c_oflag &= ~(OPOST);
+  raw.c_cflag |= (CS8);
+  raw.c_lflag &= ~(ECHO | ICANON | IEXTEN | ISIG);
+  raw.c_cc[VMIN] = 0;
+  raw.c_cc[VTIME] = 1;
+  if (tcsetattr(STDERR_FILENO, TCSAFLUSH, &raw) == -1)
+    raiseError("TCSETATTR");
 }
 
 int main() {
   enableRAW();
-  char c;
-  while (read(STDERR_FILENO, &c, 1) == 1 && c != 'q') {
+  while (1) {
+    char c;
+    read(STDERR_FILENO, &c, 1);
     if (iscntrl(c)) {
-      printf("%d\n", c);
+      printf("%d\r\n", c);
     } else {
-      printf("%d('%c')\n", c, c);
+      printf("%d('%c')\r\n", c, c);
     }
+    if (c == 'q')
+      break;
   };
   return 1;
 }
