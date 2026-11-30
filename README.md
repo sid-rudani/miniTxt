@@ -1,5 +1,7 @@
 # miniTxt
 
+<img width="2048" height="768" alt="Sleeping Pixel Cat miniTxt Banner" src="https://github.com/user-attachments/assets/a8423337-7b9f-44af-9ac3-a6c77c09d11f" />
+
 **A minimal terminal-based text editor written in C.**
 
 `miniTxt` is a lightweight, terminal-based text editor built from scratch in C. It provides essential text-editing functionality through a simple terminal interface, handling raw keyboard input, cursor movement, screen rendering, and file operations without relying on external UI libraries.
